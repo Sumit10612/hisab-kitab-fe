@@ -24,7 +24,15 @@ import { CommonModule } from "@angular/common";
                                 >&#8377;
                                 {{ investedTotal() | number: "1.0-0" }}</span
                             >
-                            <span class="invested-text">total invested</span>
+                            <span class="invested-text">invested</span>
+                        </div>
+                        <mat-divider vertical></mat-divider>
+                        <div class="invested">
+                            <span class="invested-total"
+                                >&#8377;
+                                {{ currentTotal() | number: "1.0-0" }}</span
+                            >
+                            <span class="invested-text">current value</span>
                         </div>
                     } @else {
                         <div class="split-expenses">
@@ -169,7 +177,7 @@ import { CommonModule } from "@angular/common";
                 width: 100%;
 
                 &-total {
-                    font-size: 1.8rem;
+                    font-size: 1.5rem;
                     font-weight: 500;
                 }
             }
@@ -180,6 +188,7 @@ export class OverviewComponent {
     readonly groups = input<GroupInfo[]>([]);
     readonly mode = input<"groups" | "investment">("groups");
     readonly investedTotal = input(0);
+    readonly currentTotal = input(0);
 
     protected readonly expenseTrackerTotal = computed(() => {
         const currMonth = DateUtilities.yearMonth();

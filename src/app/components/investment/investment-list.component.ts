@@ -14,6 +14,7 @@ import { RouterLink } from "@angular/router";
 import { Store } from "@ngrx/store";
 import { groupBy } from "lodash-es";
 
+import { currentValueOf } from "../../models/expense.model";
 import { ToolbarConfigurationService } from "../../services/toolbar-configuration.service";
 import { ExpenseAction } from "../../store/expense/expense.action";
 import { ExpenseSelector } from "../../store/expense/expense.selector";
@@ -42,11 +43,22 @@ import { InvestmentSettingsComponent } from "./investment-settings.component";
                         <span class="header-icon">{{ assetClass.icon }}</span>
                         <span class="header-name">{{ assetClass.name }}</span>
                     </span>
-                    <span class="header-total">
-                        <span class="header-currency">&#8377;</span>
-                        {{ $net() | number: "1.0-0" }}
+                    <span class="header-totals">
+                        <span class="header-stat">
+                            <span class="header-total">
+                                <span class="header-currency">&#8377;</span>
+                                {{ $net() | number: "1.0-0" }}
+                            </span>
+                            <span class="header-label">invested</span>
+                        </span>
+                        <span class="header-stat">
+                            <span class="header-total">
+                                <span class="header-currency">&#8377;</span>
+                                {{ $currentNet() | number: "1.0-0" }}
+                            </span>
+                            <span class="header-label">current</span>
+                        </span>
                     </span>
-                    <span class="header-label">total invested</span>
                 </div>
 
                 <div section="detail">
@@ -96,11 +108,20 @@ import { InvestmentSettingsComponent } from "./investment-settings.component";
                                         }
                                     </span>
                                     <span class="expense-amount">
-                                        &#8377;
-                                        {{
-                                            item.amount
-                                                | number: "1.0-2"
-                                        }}
+                                        <span>
+                                            &#8377;
+                                            {{
+                                                item.amount
+                                                    | number: "1.0-2"
+                                            }}
+                                        </span>
+                                        <span class="expense-amount-current">
+                                            Current &#8377;
+                                            {{
+                                                currentValueOf(item)
+                                                    | number: "1.0-2"
+                                            }}
+                                        </span>
                                     </span>
                                 </a>
                                 @if ($index !== kvp.value.length - 1) {
@@ -143,9 +164,20 @@ import { InvestmentSettingsComponent } from "./investment-settings.component";
                 }
 
                 &-total {
-                    font-size: 2.4rem;
+                    font-size: 1.6rem;
                     font-weight: 600;
                     line-height: 1.2;
+                }
+
+                &-totals {
+                    display: flex;
+                    gap: 32px;
+                }
+
+                &-stat {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
                 }
 
                 &-currency {
@@ -216,6 +248,17 @@ import { InvestmentSettingsComponent } from "./investment-settings.component";
                             font-size: 0.6rem;
                         }
                     }
+
+                    .expense-amount {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: flex-end;
+
+                        &-current {
+                            font-size: 0.6rem;
+                            opacity: 0.7;
+                        }
+                    }
                 }
             }
 
@@ -270,6 +313,12 @@ export class InvestmentListComponent implements OnInit {
     protected readonly $net = computed(() =>
         this.$items().reduce((sum, i) => sum + i.amount, 0),
     );
+
+    protected readonly $currentNet = computed(() =>
+        this.$items().reduce((sum, i) => sum + currentValueOf(i), 0),
+    );
+
+    protected readonly currentValueOf = currentValueOf;
 
     protected readonly $itemsByMonth = computed(() =>
         groupBy(this.$items(), (i) => DateUtilities.yearMonth(i.expenseDate)),

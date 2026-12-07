@@ -207,6 +207,20 @@ import { MatButtonModule } from "@angular/material/button";
                             </mat-form-field>
                         }
                     </div>
+
+                    @if (isInvestment) {
+                        <mat-form-field appearance="fill" floatLabel="always">
+                            <mat-label>Current value (optional)</mat-label>
+                            <span matTextPrefix>&#8377;</span>
+                            <input
+                                class="amount-input"
+                                matInput
+                                type="number"
+                                placeholder="0.00"
+                                [formControl]="form.controls.currentValue"
+                            />
+                        </mat-form-field>
+                    }
                 </form>
 
                 @if (form.controls.groupType.value === groupType.SpiltExpense) {
@@ -321,6 +335,7 @@ export class ExpenseEditorComponent implements OnInit, AfterViewInit {
             validators: [Validators.required],
         }),
         category: this.selectedSubCategory?.name,
+        currentValue: this.formBuilder.control<number | null>(null),
         assetClass: this.formBuilder.control<number | null>(null),
         paidBy: ["", Validators.required],
         expenseDate: [new Date(), Validators.required],
@@ -372,6 +387,7 @@ export class ExpenseEditorComponent implements OnInit, AfterViewInit {
                 this.userShare = expense?.usersShare ?? {};
                 this.form.patchValue({
                     ...expense,
+                    currentValue: expense?.currentValue ?? null,
                     category: this.selectedSubCategory.name,
                     assetClass: assetClass?.id ?? null,
                     paidBy: expense ? expense.paidBy : group?.currentMember.id,
@@ -482,8 +498,16 @@ export class ExpenseEditorComponent implements OnInit, AfterViewInit {
     }
 
     submit() {
-        const { id, groupId, description, where, amount, expenseDate, paidBy } =
-            this.form.getRawValue();
+        const {
+            id,
+            groupId,
+            description,
+            where,
+            amount,
+            currentValue,
+            expenseDate,
+            paidBy,
+        } = this.form.getRawValue();
         if (
             !this.form.valid ||
             !groupId ||
@@ -498,6 +522,12 @@ export class ExpenseEditorComponent implements OnInit, AfterViewInit {
             description,
             where,
             amount: +(amount ?? 0),
+            ...(this.isInvestment && {
+                currentValue:
+                    currentValue === null || currentValue === undefined
+                        ? null
+                        : +currentValue,
+            }),
             category: this.selectedSubCategory?.id,
             expenseDate,
             paidBy,

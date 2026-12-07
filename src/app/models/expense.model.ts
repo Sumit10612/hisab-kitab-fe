@@ -16,6 +16,7 @@ export interface ExpenseBase {
     description: string;
     where?: string;
     amount: number;
+    currentValue?: number | null;
     category?: number;
     paidBy: string;
     usersShare: Record<string, number>;
@@ -29,6 +30,10 @@ export interface FirestoreExpense extends ExpenseBase {
     expenseDate: Timestamp;
     timestamp: Timestamp;
 }
+
+// an investment without a current value is valued at what was invested
+export const currentValueOf = (expense: ExpenseBase): number =>
+    expense.currentValue ?? expense.amount;
 
 export const toFirestoreModel = (expense: Expense): FirestoreExpense => {
     const base: ExpenseBase = expense;
