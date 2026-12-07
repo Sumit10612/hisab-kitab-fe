@@ -3,9 +3,11 @@ import { MatBottomSheet } from "@angular/material/bottom-sheet";
 import { MatTabsModule } from "@angular/material/tabs";
 import { Store } from "@ngrx/store";
 
+import { currentValueOf } from "../../models/expense.model";
 import { GroupType } from "../../models/group.model";
 import { ToolbarConfigurationService } from "../../services/toolbar-configuration.service";
 import { ExpenseAction } from "../../store/expense/expense.action";
+import { ExpenseSelector } from "../../store/expense/expense.selector";
 import { GroupSelector } from "../../store/group/group.selector";
 
 import { InvestmentGroupComponent } from "../investment/investment-group.component";
@@ -40,6 +42,7 @@ let lastSelectedTab = 0;
                                 : 'groups'
                         "
                         [investedTotal]="$investmentGroup()?.groupTotal ?? 0"
+                        [currentTotal]="$currentTotal()"
                     ></app-overview>
                 </div>
 
@@ -83,6 +86,16 @@ export class HomeComponent implements OnInit {
     protected readonly $investmentGroup = this.store.selectSignal(
         GroupSelector.selectInvestmentGroup,
     );
+    private readonly $investments = this.store.selectSignal(
+        ExpenseSelector.selectAllExpenses,
+    );
+    // falls back to the invested total until the investments are loaded
+    protected readonly $currentTotal = computed(() => {
+        const investments = this.$investments();
+        return investments.length
+            ? investments.reduce((sum, i) => sum + currentValueOf(i), 0)
+            : (this.$investmentGroup()?.groupTotal ?? 0);
+    });
 
     ngOnInit(): void {
         this.store.dispatch(ExpenseAction.reset());

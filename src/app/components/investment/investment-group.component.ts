@@ -5,6 +5,7 @@ import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 import { RouterLink } from "@angular/router";
 import { Store } from "@ngrx/store";
 
+import { currentValueOf } from "../../models/expense.model";
 import { GroupInfo } from "../../models/group.model";
 import { ExpenseAction } from "../../store/expense/expense.action";
 import { ExpenseSelector } from "../../store/expense/expense.selector";
@@ -38,17 +39,14 @@ export const ALL_TIME_TO = new Date(2100, 0, 1);
                                 }}</span>
                                 <span class="card-amount"
                                     >&#8377;{{
+                                        assetClass.current | number: "1.0-0"
+                                    }}</span
+                                >
+                                <span class="card-current"
+                                    >&#8377;{{
                                         assetClass.net | number: "1.0-0"
                                     }}</span
                                 >
-                                <span class="card-count">
-                                    {{ assetClass.count }}
-                                    {{
-                                        assetClass.count === 1
-                                            ? "entry"
-                                            : "entries"
-                                    }}
-                                </span>
                             </mat-card-content>
                         </mat-card>
                     </a>
@@ -103,9 +101,9 @@ export const ALL_TIME_TO = new Date(2100, 0, 1);
                     font-weight: 500;
                 }
 
-                &-count {
-                    font-size: 0.65rem;
-                    opacity: 0.7;
+                &-current {
+                    font-size: 0.8rem;
+                    opacity: 0.8;
                 }
             }
 
@@ -150,6 +148,10 @@ export class InvestmentGroupComponent {
                     icon: category.subCategories[0]?.icon,
                     count: items.length,
                     net: items.reduce((sum, i) => sum + i.amount, 0),
+                    current: items.reduce(
+                        (sum, i) => sum + currentValueOf(i),
+                        0,
+                    ),
                 };
             })
             .filter((assetClass) => assetClass.count > 0);
