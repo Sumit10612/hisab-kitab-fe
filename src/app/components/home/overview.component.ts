@@ -20,19 +20,34 @@ import { CommonModule } from "@angular/common";
                 <mat-card-content>
                     @if (mode() === "investment") {
                         <div class="invested">
+                            <span class="invested-text">Invested</span>
                             <span class="invested-total"
-                                >&#8377;
-                                {{ investedTotal() | number: "1.0-0" }}</span
+                                >&#8377;{{
+                                    investedTotal() | number: "1.0-0"
+                                }}</span
                             >
-                            <span class="invested-text">invested</span>
                         </div>
-                        <mat-divider vertical></mat-divider>
                         <div class="invested">
+                            <span class="invested-text">Current</span>
                             <span class="invested-total"
-                                >&#8377;
-                                {{ currentTotal() | number: "1.0-0" }}</span
+                                >&#8377;{{
+                                    currentTotal() | number: "1.0-0"
+                                }}</span
                             >
-                            <span class="invested-text">current value</span>
+                        </div>
+                        <div class="invested">
+                            <span class="invested-text"
+                                >Returns</span
+                            >
+                            <span
+                                class="invested-total"
+                                [class.positive]="returns() >= 0"
+                                [class.negative]="returns() < 0"
+                                >{{ returns() >= 0 ? "+" : "-"
+                                }}&#8377;{{
+                                    returnsAbs() | number: "1.0-0"
+                                }}</span
+                            >
                         </div>
                     } @else {
                         <div class="split-expenses">
@@ -98,17 +113,16 @@ import { CommonModule } from "@angular/common";
                 }
 
                 &.investment {
-                    height: 136px;
-
                     .mat-mdc-card {
-                        height: 100%;
                         box-sizing: border-box;
                     }
 
-                    .mat-mdc-card-content {
-                        height: 100%;
-                        padding: 0;
-                        align-items: center;
+                    .mat-mdc-card .mat-mdc-card-content {
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        gap: 12px;
+                        padding: 20px 8px;
                     }
                 }
             }
@@ -170,15 +184,32 @@ import { CommonModule } from "@angular/common";
             }
             .invested {
                 display: flex;
-                flex-direction: column;
+                flex-direction: row;
                 align-items: center;
-                justify-content: center;
-                gap: 4px;
-                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+
+                &-text {
+                    display: flex;
+                    align-items: center;
+                    gap: 4px;
+                    font-size: 0.85rem;
+                    opacity: 0.7;
+                    white-space: nowrap;
+                }
 
                 &-total {
-                    font-size: 1.5rem;
+                    font-size: 1.2rem;
                     font-weight: 500;
+                    white-space: nowrap;
+
+                    &.positive {
+                        color: green;
+                    }
+
+                    &.negative {
+                        color: red;
+                    }
                 }
             }
         `,
@@ -189,6 +220,11 @@ export class OverviewComponent {
     readonly mode = input<"groups" | "investment">("groups");
     readonly investedTotal = input(0);
     readonly currentTotal = input(0);
+
+    protected readonly returns = computed(
+        () => this.currentTotal() - this.investedTotal(),
+    );
+    protected readonly returnsAbs = computed(() => Math.abs(this.returns()));
 
     protected readonly expenseTrackerTotal = computed(() => {
         const currMonth = DateUtilities.yearMonth();
